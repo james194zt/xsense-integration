@@ -85,7 +85,9 @@ class XSenseDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 mqtt = self.mqtt_server(house.mqtt_server)
                 if mqtt is None:
                     mqtt = self.setup_mqtt(house)
-                await mqtt.async_connect()
+                # Reconnecting a live connection on every poll breaks it.
+                if not mqtt.connected:
+                    await mqtt.async_connect()
                 await self.assure_subscriptions(house)
 
                 if mqtt.connected:
